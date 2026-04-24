@@ -1,830 +1,785 @@
 "use client";
 
-import { motion, useScroll, useTransform, useSpring, useInView } from "framer-motion";
-import { FaGithub, FaExternalLinkAlt, FaLinkedin, FaEnvelope } from "react-icons/fa";
-import { useRef, useState, useEffect } from "react";
-import { Underline } from "lucide-react";
+import { motion, useScroll, useTransform, useInView } from "framer-motion";
+import { useRef, useState } from "react";
 
-
-/* ------------------ DATA ------------------ */
-
+/* ─────────────────────────────────────────── DATA ─── */
 const projects = [
   {
     title: "FLEXY",
+    tag: "Full-Stack Platform",
+    year: "2024",
     desc: "Real-time notification expert-client platform with Socket.IO, MERN.",
-    img: "/projects/flexy.png",
+    accentDark: "#c8f5a0",
+    accentLight: "#0ea5e9",
     live: "https://flexy-life.netlify.app/",
     git: "https://github.com/kalviumcommunity/S75_SLakshmi_Shankar_Flexy.git",
   },
   {
     title: "Skill Gap Matcher AI",
-    desc: "Helps users to find jobs using AI.",
-    img: "/projects/skillgapmatcherai.png",
+    tag: "AI / Career Tech",
+    year: "2024",
+    desc: "Helps users discover career opportunities using AI-powered matching.",
+    accentDark: "#ffd6a5",
+    accentLight: "#38bdf8",
     live: "https://skillgapmatcherai.netlify.app",
     git: "https://github.com/Lakshmi-Shankar/Skill-Gap-Matcher-AI.git",
   },
 ];
 
 const skills = [
-  "React",
-  "Next.js",
-  "Tailwind CSS",
-  "Node.js",
-  "Express.js",
-  "MongoDB",
-  "SQL",
-  "Figma",
-  "Linux",
-  "Git",
-  "Docker",
-  "REST APIs",
-  "AI Integration",
-  "Postman"
+  { name: "React", cat: "Frontend" },
+  { name: "Next.js", cat: "Frontend" },
+  { name: "Tailwind CSS", cat: "Frontend" },
+  { name: "Node.js", cat: "Backend" },
+  { name: "Express.js", cat: "Backend" },
+  { name: "MongoDB", cat: "Database" },
+  { name: "SQL", cat: "Database" },
+  { name: "Figma", cat: "Design" },
+  { name: "Docker", cat: "DevOps" },
+  { name: "Git", cat: "DevOps" },
+  { name: "Linux", cat: "DevOps" },
+  { name: "REST APIs", cat: "Backend" },
+  { name: "AI Integration", cat: "AI" },
+  { name: "Postman", cat: "Tools" },
 ];
 
-/* ------------------ ANIMATED BACKGROUND ------------------ */
-const AnimatedBackground = () => {
+const catColorsDark = {
+  Frontend: "#c8f5a0", Backend: "#ffd6a5", Database: "#a5d8ff",
+  Design: "#ffc9de", DevOps: "#d0bfff", AI: "#ffe066", Tools: "#ffffff",
+};
+const catColorsLight = {
+  Frontend: "#0284c7", Backend: "#0369a1", Database: "#0891b2",
+  Design: "#0c4a6e", DevOps: "#075985", AI: "#1e40af", Tools: "#1e3a5f",
+};
+
+/* ─── Build theme tokens ─── */
+function makeTheme(isDark) {
+  if (isDark) return {
+    text: "#ffffff",
+    textMuted: "rgba(255,255,255,0.35)",
+    textFaint: "rgba(255,255,255,0.12)",
+    border: "rgba(255,255,255,0.08)",
+    borderHover: "rgba(255,255,255,0.28)",
+    navBg: "rgba(10,10,10,0.7)",
+    accent: "#c8f5a0",
+    accentText: "#000000",
+    badgeBg: "#c8f5a0",
+    cardBg: "rgba(255,255,255,0.02)",
+    statBg: "rgba(255,255,255,0.03)",
+    bigText: "rgba(255,255,255,0.025)",
+    pill: "rgba(255,255,255,0.03)",
+    stripBg: "rgba(255,255,255,0.01)",
+    marqueeColor: "rgba(255,255,255,0.22)",
+  };
+  return {
+    text: "#0c2340",
+    textMuted: "rgba(12,35,64,0.5)",
+    textFaint: "rgba(12,35,64,0.16)",
+    border: "rgba(2,132,199,0.18)",
+    borderHover: "rgba(2,132,199,0.5)",
+    navBg: "rgba(224,242,254,0.72)",
+    accent: "#0ea5e9",
+    accentText: "#ffffff",
+    badgeBg: "#38bdf8",
+    cardBg: "rgba(255,255,255,0.5)",
+    statBg: "rgba(255,255,255,0.55)",
+    bigText: "rgba(14,165,233,0.05)",
+    pill: "rgba(14,165,233,0.05)",
+    stripBg: "rgba(255,255,255,0.3)",
+    marqueeColor: "rgba(2,132,199,0.4)",
+  };
+}
+
+/* ─────────────── SKY / WATERFALL BACKGROUND ─── */
+const SkyBackground = () => (
+  <div style={{ position: "fixed", inset: 0, zIndex: -10, overflow: "hidden", pointerEvents: "none" }}>
+    <div style={{
+      position: "absolute", inset: 0,
+      background: "linear-gradient(175deg, #7dd3fc 0%, #bae6fd 18%, #e0f2fe 40%, #f0f9ff 60%, #ecfeff 78%, #cffafe 90%, #a5f3fc 100%)",
+    }} />
+    {/* Soft clouds */}
+    {[
+      { w: 380, h: 100, l: "8%", t: "6%", op: 0.6, d: 0 },
+      { w: 280, h: 75, l: "52%", t: "13%", op: 0.45, d: 3 },
+      { w: 460, h: 110, l: "22%", t: "23%", op: 0.32, d: 6 },
+      { w: 210, h: 60, l: "74%", t: "4%", op: 0.52, d: 2 },
+      { w: 330, h: 85, l: "3%", t: "40%", op: 0.22, d: 4.5 },
+    ].map((c, i) => (
+      <motion.div key={i}
+        style={{
+          position: "absolute", left: c.l, top: c.t,
+          width: c.w, height: c.h, borderRadius: 9999,
+          background: "rgba(255,255,255,0.72)",
+          filter: "blur(32px)", opacity: c.op,
+        }}
+        animate={{ x: [0, 28, 0], opacity: [c.op, c.op * 1.25, c.op] }}
+        transition={{ duration: 18 + i * 4, repeat: Infinity, delay: c.d, ease: "easeInOut" }}
+      />
+    ))}
+    {/* Waterfall streaks */}
+    {[...Array(14)].map((_, i) => (
+      <motion.div key={`wf-${i}`}
+        style={{
+          position: "absolute",
+          left: `${4 + i * 7}%`,
+          width: i % 3 === 0 ? 2.5 : 1.5,
+          borderRadius: 4,
+          background: "linear-gradient(180deg, transparent 0%, rgba(125,211,252,0.38) 40%, rgba(186,230,253,0.65) 70%, transparent 100%)",
+        }}
+        animate={{ height: ["0vh", "55vh", "0vh"], y: ["0vh", "90vh", "180vh"], opacity: [0, 0.65, 0] }}
+        transition={{
+          duration: 4.5 + (i % 4) * 1.2,
+          repeat: Infinity,
+          delay: i * 0.75 + (i % 3) * 0.4,
+          ease: "easeIn",
+        }}
+      />
+    ))}
+    {/* Sun shimmer */}
+    <motion.div
+      style={{
+        position: "absolute", right: "15%", top: "8%",
+        width: 320, height: 320, borderRadius: 9999,
+        background: "radial-gradient(circle, rgba(255,255,255,0.55) 0%, rgba(186,230,253,0.2) 50%, transparent 75%)",
+        filter: "blur(20px)",
+      }}
+      animate={{ opacity: [0.6, 1, 0.6], scale: [1, 1.06, 1] }}
+      transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+    />
+    {/* Bottom mist */}
+    <div style={{
+      position: "absolute", bottom: 0, left: 0, right: 0, height: "30%",
+      background: "linear-gradient(0deg, rgba(186,230,253,0.7) 0%, rgba(224,242,254,0.35) 55%, transparent 100%)",
+    }} />
+  </div>
+);
+
+/* ─────────────── DARK BACKGROUND ─── */
+const DarkBackground = () => (
+  <div style={{ position: "fixed", inset: 0, zIndex: -10, overflow: "hidden", pointerEvents: "none" }}>
+    <div style={{ position: "absolute", inset: 0, background: "#0a0a0a" }} />
+    <motion.div
+      style={{
+        position: "absolute", right: -200, top: "5%",
+        width: 700, height: 700, borderRadius: 9999,
+        background: "radial-gradient(circle, rgba(200,245,160,0.055) 0%, transparent 70%)",
+        filter: "blur(40px)",
+      }}
+      animate={{ scale: [1, 1.08, 1] }}
+      transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+    />
+    <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.025 }}>
+      <defs>
+        <pattern id="g" width="60" height="60" patternUnits="userSpaceOnUse">
+          <path d="M 60 0 L 0 0 0 60" fill="none" stroke="white" strokeWidth="0.5" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#g)" />
+    </svg>
+  </div>
+);
+
+/* ─────────────── THEME TOGGLE ─── */
+const ThemeToggle = ({ isDark, toggle, t }) => (
+  <motion.button
+    onClick={toggle}
+    aria-label="Toggle theme"
+    style={{
+      position: "relative", width: 56, height: 28, borderRadius: 99,
+      display: "flex", alignItems: "center", padding: "0 4px",
+      background: isDark ? "rgba(255,255,255,0.08)" : "rgba(14,165,233,0.18)",
+      border: `1px solid ${t.border}`,
+      cursor: "pointer", outline: "none",
+    }}
+    whileTap={{ scale: 0.92 }}
+  >
+    <motion.div
+      style={{
+        width: 20, height: 20, borderRadius: 9999,
+        background: t.accent,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        fontSize: 11,
+      }}
+      animate={{ x: isDark ? 0 : 26 }}
+      transition={{ type: "spring", stiffness: 420, damping: 30 }}
+    >
+      {isDark ? "🌙" : "☀️"}
+    </motion.div>
+  </motion.button>
+);
+
+/* ─────────────── MARQUEE ─── */
+const Marquee = ({ t }) => {
+  const items = ["React", "Next.js", "Node.js", "MongoDB", "Docker", "Figma", "REST APIs", "AI Integration", "Full-Stack", "MERN"];
   return (
-    <div className="fixed inset-0 -z-10 overflow-hidden">
-      {/* Floating Orbs */}
-      {[...Array(30)].map((_, i) => (
-        <motion.div
-          key={`orb-${i}`}
-          className="absolute rounded-full bg-white/5"
-          style={{
-            width: Math.random() * 400 + 100,
-            height: Math.random() * 400 + 100,
-            left: `${Math.random() * 120 - 10}%`,
-            top: `${Math.random() * 120 - 10}%`,
-            filter: "blur(40px)",
-          }}
-          animate={{
-            x: [0, Math.random() * 200 - 100, Math.random() * 150 - 75, 0],
-            y: [0, Math.random() * 200 - 100, Math.random() * 150 - 75, 0],
-            scale: [1, Math.random() * 0.7 + 0.6, Math.random() * 0.8 + 0.7, 1],
-            opacity: [0.05, 0.15, 0.1, 0.05],
-            rotate: [0, 180, 360],
-          }}
-          transition={{
-            duration: Math.random() * 30 + 15,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: Math.random() * 5,
-          }}
-        />
-      ))}
-      
-      {/* Grid Lines */}
-      <svg className="absolute inset-0 w-full h-full opacity-10">
-        <defs>
-          <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
-            <motion.path
-              d="M 50 0 L 0 0 0 50"
-              fill="none"
-              stroke="white"
-              strokeWidth="0.5"
-              animate={{ opacity: [0.1, 0.3, 0.1] }}
-              transition={{ duration: 4, repeat: Infinity }}
-            />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#grid)" />
-      </svg>
-      
-      {/* Animated Particles */}
-      {[...Array(50)].map((_, i) => (
-        <motion.div
-          key={`particle-${i}`}
-          className="absolute w-1 h-1 bg-white rounded-full"
-          style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-          }}
-          animate={{
-            y: [0, -1000],
-            x: [0, Math.random() * 100 - 50],
-            opacity: [0, 1, 1, 0],
-            scale: [0, 1, 1, 0],
-          }}
-          transition={{
-            duration: Math.random() * 10 + 5,
-            repeat: Infinity,
-            delay: Math.random() * 10,
-            ease: "linear",
-          }}
-        />
-      ))}
+    <div style={{ overflow: "hidden", whiteSpace: "nowrap", borderTop: `1px solid ${t.border}`, borderBottom: `1px solid ${t.border}`, padding: "12px 0" }}>
+      <motion.div
+        style={{ display: "inline-flex", gap: 48, fontSize: 12, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "monospace", color: t.marqueeColor }}
+        animate={{ x: ["0%", "-50%"] }}
+        transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+      >
+        {[...items, ...items].map((item, i) => (
+          <span key={i}>{item} <span style={{ opacity: 0.3, margin: "0 16px" }}>◆</span></span>
+        ))}
+      </motion.div>
     </div>
   );
 };
 
-/* ------------------ CURSOR FOLLOWER ------------------ */
-const CursorFollower = () => {
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isMoving, setIsMoving] = useState(false);
+/* ─────────────── SECTION LABEL ─── */
+const SectionLabel = ({ children, index, t }) => (
+  <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 12 }}>
+    <span style={{ fontFamily: "monospace", fontSize: 11, color: t.textMuted }}>{String(index).padStart(2, "0")}</span>
+    <span style={{ flex: 1, height: 1, background: t.border }} />
+    <span style={{ fontFamily: "monospace", fontSize: 11, letterSpacing: "0.28em", textTransform: "uppercase", color: t.textMuted }}>{children}</span>
+  </div>
+);
 
-  useEffect(() => {
-    let timeout;
-    const handleMouseMove = (e) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
-      setIsMoving(true);
-      clearTimeout(timeout);
-      timeout = setTimeout(() => setIsMoving(false), 100);
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      clearTimeout(timeout);
-    };
-  }, []);
-
-  return (
-    <>
-      {/* Main glow */}
-      <motion.div
-        className="fixed w-[600px] h-[600px] rounded-full pointer-events-none -z-10"
-        style={{
-          background: "radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 30%, transparent 70%)",
-        }}
-        animate={{
-          x: mousePos.x - 300,
-          y: mousePos.y - 300,
-          scale: isMoving ? 1.2 : 1,
-        }}
-        transition={{
-          type: "spring",
-          damping: 20,
-          stiffness: 150,
-        }}
-      />
-      
-      {/* Trailing particles */}
-      {[...Array(5)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="fixed w-2 h-2 bg-white/30 rounded-full pointer-events-none -z-10"
-          animate={{
-            x: mousePos.x - 4,
-            y: mousePos.y - 4,
-            scale: [1, 0],
-            opacity: [0.6, 0],
-          }}
-          transition={{
-            x: { type: "spring", damping: 20, stiffness: 150, delay: i * 0.02 },
-            y: { type: "spring", damping: 20, stiffness: 150, delay: i * 0.02 },
-            scale: { duration: 0.5, delay: i * 0.05 },
-            opacity: { duration: 0.5, delay: i * 0.05 },
-          }}
-        />
-      ))}
-      
-      {/* Ring pulse */}
-      <motion.div
-        className="fixed w-16 h-16 border border-white/20 rounded-full pointer-events-none -z-10"
-        animate={{
-          x: mousePos.x - 32,
-          y: mousePos.y - 32,
-          scale: isMoving ? 1.5 : 1,
-          opacity: isMoving ? 0.5 : 0,
-        }}
-        transition={{
-          x: { type: "spring", damping: 25, stiffness: 200 },
-          y: { type: "spring", damping: 25, stiffness: 200 },
-          scale: { duration: 0.3 },
-          opacity: { duration: 0.3 },
-        }}
-      />
-      
-      {/* Additional pulsing rings */}
-      {isMoving && [...Array(2)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="fixed w-16 h-16 border border-white/20 rounded-full pointer-events-none -z-10"
-          initial={{ 
-            x: mousePos.x - 32,
-            y: mousePos.y - 32,
-            scale: 1,
-            opacity: 0.5 
-          }}
-          animate={{
-            scale: 2.5,
-            opacity: 0,
-          }}
-          transition={{
-            duration: 1,
-            delay: i * 0.3,
-            repeat: Infinity,
-          }}
-        />
-      ))}
-    </>
-  );
-};
-
-/* ------------------ PAGE ------------------ */
-
+/* ═══════════════════════════════════ PAGE ═══ */
 export default function Page() {
-  const containerRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: containerRef });
+  const [isDark, setIsDark] = useState(true);
+  const t = makeTheme(isDark);
 
-  const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "40%"]);
-  const glowOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
-  const scaleProgress = useTransform(scrollYProgress, [0, 0.5], [1, 0.8]);
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "22%"]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
 
   return (
-    <main ref={containerRef} className="relative overflow-x-hidden bg-black text-white">
-      <AnimatedBackground />
-      <CursorFollower />
+    <div style={{ color: t.text, overflowX: "hidden" }}>
+      {isDark ? <DarkBackground /> : <SkyBackground />}
 
-      {/* ================= NAVBAR ================= */}
-      <motion.nav
-        initial={{ y: -80, opacity: 0 }}
+      {/* ═══ NAVBAR ═══ */}
+      <motion.header
+        initial={{ y: -70, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
-        className="fixed top-6 left-1/2 -translate-x-1/2 z-50
-                   backdrop-blur-xl bg-white/5 border border-white/10
-                   px-8 py-4 rounded-full flex gap-8 text-sm shadow-2xl"
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        style={{
+          position: "fixed", top: 0, left: 0, right: 0, zIndex: 50,
+          display: "flex", justifyContent: "space-between", alignItems: "center",
+          padding: "18px 48px",
+          backdropFilter: "blur(18px)",
+          background: t.navBg,
+          borderBottom: `1px solid ${t.border}`,
+        }}
       >
-        {["Home", "Projects", "Skills", "Contact"].map((item, i) => (
-          <motion.a
-            key={item}
-            href={`#${item.toLowerCase()}`}
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 * 0.1 }}
-            className="relative group"
-            whileHover={{ scale: 1.2, underlinePosition: "under" }}
-            whileTap={{ scale: 0.95 }}
-          >
-            {item}
-            <motion.span
-              className="absolute left-0 -bottom-1 h-[1px] bg-white"
-              initial={{ width: 0 }}
-              whileHover={{ width: "100%" }}
-              transition={{ duration: 0.3 }}
-            />
-          </motion.a>
-        ))}
-      </motion.nav>
+        <a href="#home" style={{ fontWeight: 900, fontSize: 13, letterSpacing: "0.2em", textTransform: "uppercase", color: t.text, textDecoration: "none" }}>LS</a>
 
-      {/* ================= HERO ================= */}
+        <nav style={{ display: "flex", gap: 36 }}>
+          {["Projects", "Skills", "Contact"].map((item) => (
+            <motion.a
+              key={item}
+              href={`#${item.toLowerCase()}`}
+              style={{ fontSize: 11, letterSpacing: "0.22em", textTransform: "uppercase", color: t.textMuted, textDecoration: "none", position: "relative" }}
+              whileHover={{ color: t.text }}
+            >
+              {item}
+              <motion.span
+                style={{ position: "absolute", bottom: -2, left: 0, height: 1, background: t.accent }}
+                initial={{ width: 0 }}
+                whileHover={{ width: "100%" }}
+                transition={{ duration: 0.3 }}
+              />
+            </motion.a>
+          ))}
+        </nav>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <ThemeToggle isDark={isDark} toggle={() => setIsDark(d => !d)} t={t} />
+          <motion.a
+            href="#contact"
+            style={{
+              fontSize: 11, letterSpacing: "0.15em", textTransform: "uppercase",
+              fontWeight: 700, padding: "9px 20px", borderRadius: 99,
+              background: t.accent, color: t.accentText, textDecoration: "none",
+            }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.96 }}
+          >
+            Hire Me
+          </motion.a>
+        </div>
+      </motion.header>
+
+      {/* ═══ HERO ═══ */}
       <section
         id="home"
-        className="min-h-screen flex items-center justify-center relative"
+        ref={heroRef}
+        style={{
+          minHeight: "100vh",
+          display: "flex", flexDirection: "column", justifyContent: "flex-end",
+          padding: "0 48px 96px",
+          position: "relative", overflow: "hidden",
+        }}
       >
+        {/* Vertical line accent */}
         <motion.div
-          style={{ y: heroY, scale: scaleProgress }}
-          className="text-center z-10"
-        >
-          <motion.h1
-            initial={{ opacity: 0, scale: 0.5, rotateX: -90 }}
-            animate={{ opacity: 1, scale: 1, rotateX: 0 }}
-            transition={{ duration: 1.4, ease: [0.6, 0.05, 0.01, 0.9] }}
-            className="text-6xl md:text-8xl font-extrabold tracking-tight relative"
-          >
-            {["L", "A", "K", "S", "H", "M", "I", "_", "S", "H", "A", "N", "K", "A", "R"].map((letter, i) => (
-              <motion.span
-                key={i}
-                initial={{ opacity: 0, y: 50, rotateY: -90 }}
-                animate={{ opacity: 1, y: 0, rotateY: 0 }}
-                transition={{
-                  delay: 0.5 * 0.1,
-                  duration: 0.8,
-                  ease: "easeOut",
-                }}
-                whileHover={{
-                  scale: 1.3,
-                  y: -20,
-                  // rotateZ: [0, -10, 10, -10, 0],
-                  textShadow: "0 0 20px rgba(255,255,255,0.8)",
-                  transition: { duration: 0.4 },
-                }}
-                className="inline-block cursor-pointer relative"
-                style={{
-                  display: "inline-block",
-                  transformStyle: "preserve-3d",
-                }}
-              >
-                <motion.span
-                  animate={{
-                    opacity: [0.3, 0.6, 0.3],
-                  }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                    delay: i * 0.3,
-                  }}
-                  className="absolute inset-0 blur-xl"
-                >
-                  {letter}
-                </motion.span>
-                {letter}
-              </motion.span>
-            ))}
-            
-            {/* Floating sparkles around text */}
-            {[...Array(15)].map((_, i) => (
-              <motion.div
-                key={`sparkle-${i}`}
-                className="absolute w-1 h-1 bg-white rounded-full"
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                }}
-                animate={{
-                  y: [0, -30, 0],
-                  x: [0, Math.random() * 20 - 10, 0],
-                  opacity: [0, 1, 0],
-                  scale: [0, 1.5, 0],
-                }}
-                transition={{
-                  duration: 2 + Math.random() * 2,
-                  repeat: Infinity,
-                  delay: Math.random() * 3,
-                }}
-              />
-            ))}
-          </motion.h1>
-
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.5, duration: 0.8 }}
-            className="mt-6"
-          >
-            <motion.p
-              animate={{
-                opacity: [0.6, 1, 0.6],
-              }}
-              transition={{
-                duration: 3,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              className="text-white/60 max-w-xl mx-auto text-lg"
-            >
-              I don't build websites.  
-              I engineer <motion.span
-                animate={{ opacity: [0.6, 1, 0.6] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="font-bold text-white"
-              >digital experiences</motion.span>.
-            </motion.p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 2, duration: 0.6 }}
-            className="mt-12"
-          >
-            <motion.div
-              animate={{ y: [0, 10, 0] }}
-              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              className="w-6 h-10 border-2 border-white/30 rounded-full mx-auto flex justify-center"
-            >
-              <motion.div
-                animate={{ y: [0, 12, 0], opacity: [0, 1, 0] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="w-1 h-3 bg-white/60 rounded-full mt-2"
-              />
-            </motion.div>
-          </motion.div>
-        </motion.div>
-
-        {/* Animated Glow */}
-        <motion.div
-          style={{ opacity: glowOpacity }}
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.3, 0.5, 0.3],
+          initial={{ scaleY: 0 }}
+          animate={{ scaleY: 1 }}
+          transition={{ duration: 1.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          style={{
+            position: "absolute", left: "55%", top: 0, bottom: 0, width: 1,
+            background: isDark ? "rgba(255,255,255,0.04)" : "rgba(2,132,199,0.12)",
+            transformOrigin: "top",
           }}
-          transition={{
-            duration: 4,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.12),transparent_60%)]"
         />
 
-        {/* Orbiting Particles */}
-        {[...Array(8)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-3 h-3 bg-white/50 rounded-full"
-            style={{
-              left: "50%",
-              top: "50%",
-              boxShadow: "0 0 20px rgba(255,255,255,0.8)",
-            }}
-            animate={{
-              x: [
-                0,
-                Math.cos(i * 45 * (Math.PI / 180)) * 350,
-                Math.cos((i * 45 + 180) * (Math.PI / 180)) * 350,
-                0
-              ],
-              y: [
-                0,
-                Math.sin(i * 45 * (Math.PI / 180)) * 350,
-                Math.sin((i * 45 + 180) * (Math.PI / 180)) * 350,
-                0
-              ],
-              scale: [0, 1.5, 1.5, 0],
-              rotate: [0, 180, 360, 540],
-            }}
-            transition={{
-              duration: 12,
-              repeat: Infinity,
-              delay: i * 1.5,
-              ease: "linear",
-            }}
-          />
-        ))}
-        
-        {/* Rotating rings */}
-        {[...Array(3)].map((_, i) => (
-          <motion.div
-            key={`ring-${i}`}
-            className="absolute border border-white/10 rounded-full"
-            style={{
-              left: "50%",
-              top: "50%",
-              width: 200 + i * 150,
-              height: 200 + i * 150,
-              marginLeft: -(100 + i * 75),
-              marginTop: -(100 + i * 75),
-            }}
-            animate={{
-              rotate: 360,
-              scale: [1, 1.1, 1],
-              opacity: [0.1, 0.3, 0.1],
-            }}
-            transition={{
-              rotate: { duration: 20 + i * 10, repeat: Infinity, ease: "linear" },
-              scale: { duration: 4, repeat: Infinity },
-              opacity: { duration: 3, repeat: Infinity },
-            }}
-          />
-        ))}
-      </section>
-
-      {/* ================= PROJECTS ================= */}
-      <section
-        id="projects"
-        className="min-h-screen px-6 md:px-20 py-32 relative"
-      >
-        <motion.h2
-          initial={{ opacity: 0, x: -100 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="text-4xl font-bold mb-20"
-        >
-          <motion.span
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 0.3 }}
-          >
-            Selected Projects
-          </motion.span>
-          <motion.div
-            initial={{ width: 0 }}
-            whileInView={{ width: "100%" }}
-            transition={{ duration: 1, delay: 0.5 }}
-            className="h-[2px] bg-white/20 mt-4"
-          />
-        </motion.h2>
-
-        <div className="grid md:grid-cols-2 gap-20">
-          {projects.map((p, i) => (
-            <ProjectCard key={i} project={p} index={i} />
-          ))}
-        </div>
-      </section>
-
-      {/* ================= SKILLS ================= */}
-      <section
-        id="skills"
-        className="min-h-screen px-10 md:px-32 py-32"
-      >
-        <motion.h2
-          initial={{ opacity: 0, y: 60 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-4xl font-bold mb-16"
-        >
-          Tech Stack
-        </motion.h2>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
-          {skills.map((skill, i) => (
-            <SkillCard key={skill} skill={skill} index={i} />
-          ))}
-        </div>
-      </section>
-
-      {/* ================= CONTACT ================= */}
-      <section
-        id="contact"
-        className="min-h-screen flex items-center justify-center px-6 relative"
-      >
+        {/* Ambient glow */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.8, rotateX: 90 }}
-          whileInView={{ opacity: 1, scale: 1, rotateX: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          viewport={{ once: true }}
-          className="
-            max-w-xl w-full
-            bg-white/5 border border-white/10
-            rounded-2xl p-10 relative overflow-hidden
-          "
-        >
+          style={{
+            position: "absolute", right: -180, top: "20%",
+            width: 560, height: 560, borderRadius: 9999, pointerEvents: "none",
+            background: isDark
+              ? "radial-gradient(circle, rgba(200,245,160,0.06) 0%, transparent 70%)"
+              : "radial-gradient(circle, rgba(14,165,233,0.1) 0%, transparent 70%)",
+            filter: "blur(30px)",
+          }}
+          animate={{ scale: [1, 1.07, 1] }}
+          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+        />
+
+        <motion.div style={{ y: heroY, opacity: heroOpacity }}>
+          {/* Status pill */}
           <motion.div
-            className="absolute inset-0 bg-white/5"
-            animate={{
-              x: ["-100%", "100%"],
-            }}
-            transition={{
-              duration: 3,
-              repeat: Infinity,
-              ease: "linear",
-            }}
-            style={{
-              background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent)",
-            }}
-          />
-
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="text-3xl font-bold mb-6 relative z-10"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5, duration: 0.8 }}
+            style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 32 }}
           >
-            Contact
-          </motion.h2>
+            <motion.span
+              style={{ width: 8, height: 8, borderRadius: 99, background: t.accent, display: "inline-block" }}
+              animate={{ opacity: [1, 0.3, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            />
+            <span style={{ fontFamily: "monospace", fontSize: 11, color: t.textMuted, letterSpacing: "0.24em", textTransform: "uppercase" }}>
+              Available for Internships & Collabs
+            </span>
+          </motion.div>
 
+          {/* Name line 1 */}
+          <div style={{ overflow: "hidden" }}>
+            <motion.h1
+              initial={{ y: "110%" }}
+              animate={{ y: 0 }}
+              transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+              style={{
+                fontSize: "clamp(3rem,11vw,9.5rem)",
+                fontWeight: 900, lineHeight: 0.88,
+                letterSpacing: "-0.02em", textTransform: "uppercase",
+                color: t.text, margin: 0,
+              }}
+            >
+              Lakshmi
+            </motion.h1>
+          </div>
+
+          {/* Name line 2 + badge */}
+          <div style={{ overflow: "hidden", display: "flex", alignItems: "flex-end", gap: 18, flexWrap: "wrap" }}>
+            <motion.h1
+              initial={{ y: "110%" }}
+              animate={{ y: 0 }}
+              transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.35 }}
+              style={{
+                fontSize: "clamp(3rem,11vw,9.5rem)",
+                fontWeight: 900, lineHeight: 0.88,
+                letterSpacing: "-0.02em", textTransform: "uppercase",
+                color: t.textFaint, margin: 0,
+              }}
+            >
+              Shankar
+            </motion.h1>
+            <motion.div
+              initial={{ opacity: 0, rotate: -8, scale: 0.8 }}
+              animate={{ opacity: 1, rotate: -4, scale: 1 }}
+              transition={{ delay: 1.1, duration: 0.6, ease: [0.34, 1.56, 0.64, 1] }}
+              style={{
+                marginBottom: 14, padding: "6px 16px", borderRadius: 5,
+                background: t.badgeBg, color: t.accentText,
+                fontWeight: 800, fontSize: 13, letterSpacing: "0.02em",
+                boxShadow: isDark ? "3px 4px 0 rgba(0,0,0,0.5)" : "3px 4px 0 rgba(14,165,233,0.25)",
+                flexShrink: 0,
+              }}
+            >
+              Full-Stack Dev
+            </motion.div>
+          </div>
+
+          {/* Tagline */}
           <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            className="text-white/60 mb-8 relative z-10"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.9, duration: 0.8 }}
+            style={{ marginTop: 28, maxWidth: 360, color: t.textMuted, fontSize: 14, lineHeight: 1.75, letterSpacing: "0.02em" }}
           >
-            Open to internships, collaborations, and ambitious ideas.
+            I engineer digital experiences that are fast, intentional, and alive.
           </motion.p>
 
-          <div className="space-y-4 relative z-10">
-            {[
-              { icon: FaEnvelope, text: "lakshmi7708671565@gmail.com", href: "lakshmi7708671565@gmail.com" },
-              { icon: FaGithub, text: "GitHub", href: "https://github.com/lakshmi-shankar" },
-              { icon: FaLinkedin, text: "LinkedIn", href: "https://www.linkedin.com/in/lakshmi-shankar-013296361/" },
-            ].map((item, i) => (
-              <motion.a
-                key={i}
-                href={item.href}
-                target={item.href.startsWith("http") ? "_blank" : undefined}
-                initial={{ opacity: 0, x: -50 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.6 + i * 0.1 }}
-                whileHover={{ x: 10, scale: 1.05 }}
-                className="flex items-center gap-3 hover:text-white/80 transition-colors group"
-              >
-                <motion.div
-                  whileHover={{ rotate: 360, scale: 1.2 }}
-                  transition={{ duration: 0.5 }}
-                >
-                  <item.icon />
-                </motion.div>
-                {item.text}
-                <motion.span
-                  className="h-[1px] bg-white/30 flex-1 ml-2"
-                  initial={{ scaleX: 0 }}
-                  whileHover={{ scaleX: 1 }}
-                  style={{ transformOrigin: "left" }}
-                  transition={{ duration: 0.3 }}
-                />
-              </motion.a>
-            ))}
-          </div>
+          {/* CTAs */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.1, duration: 0.8 }}
+            style={{ marginTop: 36, display: "flex", gap: 20, alignItems: "center" }}
+          >
+            <motion.a
+              href="#projects"
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 8,
+                background: t.text, color: isDark ? "#000" : "#fff",
+                padding: "14px 30px", borderRadius: 99,
+                fontWeight: 700, fontSize: 13, letterSpacing: "0.05em", textDecoration: "none",
+              }}
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.97 }}
+            >
+              View Work ↗
+            </motion.a>
+            <motion.a
+              href="https://github.com/Lakshmi-Shankar"
+              target="_blank"
+              style={{ color: t.textMuted, fontSize: 13, letterSpacing: "0.05em", textDecoration: "none" }}
+              whileHover={{ color: t.text }}
+            >
+              GitHub ↗
+            </motion.a>
+          </motion.div>
+        </motion.div>
+
+        {/* Scroll indicator */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2 }}
+          style={{ position: "absolute", bottom: 40, right: 48, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}
+        >
+          <span style={{ fontFamily: "monospace", fontSize: 9, color: t.textMuted, letterSpacing: "0.25em", textTransform: "uppercase", writingMode: "vertical-rl" }}>Scroll</span>
+          <motion.div
+            style={{ width: 1, height: 48, background: `linear-gradient(180deg, ${t.accent}, transparent)` }}
+            animate={{ scaleY: [0, 1, 0], transformOrigin: "top" }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+          />
         </motion.div>
       </section>
-    </main>
+
+      {/* ═══ MARQUEE ═══ */}
+      <Marquee t={t} />
+
+      {/* ═══ PROJECTS ═══ */}
+      <section id="projects" style={{ padding: "7rem 48px" }}>
+        <SectionLabel index={1} t={t}>Selected Work</SectionLabel>
+        <motion.h2
+          initial={{ opacity: 0, y: 36 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          style={{ fontSize: "clamp(2rem,6vw,5rem)", fontWeight: 900, textTransform: "uppercase", lineHeight: 1.05, marginBottom: "4.5rem", color: t.text }}
+        >
+          Projects I'm<br /><span style={{ color: t.textFaint }}>Proud Of</span>
+        </motion.h2>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          {projects.map((p, i) => <ProjectRow key={i} project={p} index={i} isDark={isDark} t={t} />)}
+        </div>
+      </section>
+
+      {/* ═══ ABOUT ═══ */}
+      <AboutStrip isDark={isDark} t={t} />
+
+      {/* ═══ SKILLS ═══ */}
+      <section id="skills" style={{ padding: "7rem 48px" }}>
+        <SectionLabel index={2} t={t}>Capabilities</SectionLabel>
+        <motion.h2
+          initial={{ opacity: 0, y: 36 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          style={{ fontSize: "clamp(2rem,6vw,5rem)", fontWeight: 900, textTransform: "uppercase", lineHeight: 1.05, marginBottom: "3.5rem", color: t.text }}
+        >
+          Tech<br /><span style={{ color: t.textFaint }}>Arsenal</span>
+        </motion.h2>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+          {skills.map((s, i) => <SkillPill key={s.name} skill={s} index={i} isDark={isDark} t={t} />)}
+        </div>
+      </section>
+
+      {/* ═══ CONTACT ═══ */}
+      <section id="contact" style={{ padding: "7rem 48px" }}>
+        <SectionLabel index={3} t={t}>Get in Touch</SectionLabel>
+        <ContactSection isDark={isDark} t={t} />
+      </section>
+
+      {/* Footer */}
+      <footer style={{ padding: "1.8rem 48px", borderTop: `1px solid ${t.border}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <span style={{ fontFamily: "monospace", fontSize: 11, color: t.textMuted }}>© 2024 Lakshmi Shankar</span>
+        <span style={{ fontFamily: "monospace", fontSize: 11, color: t.textMuted }}>Built with Next.js</span>
+      </footer>
+    </div>
   );
 }
 
-/* ------------------ PROJECT CARD ------------------ */
-const ProjectCard = ({ project, index }) => {
+/* ═══ PROJECT ROW ═══ */
+const ProjectRow = ({ project, index, isDark, t }) => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true });
-  const [hover, setHover] = useState(false);
+  const isInView = useInView(ref, { once: true, margin: "-60px" });
+  const [hovered, setHovered] = useState(false);
+  const accent = isDark ? project.accentDark : project.accentLight;
 
   return (
     <motion.div
       ref={ref}
-      onHoverStart={() => setHover(true)}
-      onHoverEnd={() => setHover(false)}
-      initial={{ opacity: 0, y: 80 }}
+      initial={{ opacity: 0, y: 48 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.8, delay: index * 0.2 }}
-      className="relative"
+      transition={{ duration: 0.75, delay: index * 0.12, ease: [0.22, 1, 0.36, 1] }}
+      onHoverStart={() => setHovered(true)}
+      onHoverEnd={() => setHovered(false)}
+      style={{
+        position: "relative", overflow: "hidden",
+        border: `1px solid ${hovered ? accent + "50" : t.border}`,
+        borderRadius: 20,
+        background: hovered ? t.cardBg : "transparent",
+        transition: "background 0.3s, border-color 0.3s",
+      }}
     >
-      {/* GLOW (NON-INTERACTIVE) */}
       <motion.div
-        className="absolute inset-0 bg-white/10 blur-2xl rounded-3xl pointer-events-none"
-        animate={{ opacity: hover ? 1 : 0 }}
+        style={{ position: "absolute", inset: 0, background: accent, pointerEvents: "none" }}
+        animate={{ opacity: hovered ? 0.055 : 0 }}
+        transition={{ duration: 0.35 }}
       />
-
-      <div className="relative bg-white/5 border border-white/10 rounded-3xl overflow-hidden">
-        {/* IMAGE */}
-        <div className="relative">
-          <img
-            src={project.img}
-            className="w-full h-64 object-cover"
-            alt={project.title}
-          />
-
-          {/* SHINE */}
-          <motion.div
-            className="absolute inset-0 bg-white/20 pointer-events-none"
-            initial={{ x: "-100%" }}
-            whileHover={{ x: "200%" }}
-            transition={{ duration: 0.8 }}
-          />
-        </div>
-
-        <div className="p-6 relative">
-          <h3 className="text-2xl font-semibold">{project.title}</h3>
-          <p className="text-white/60 mt-2">{project.desc}</p>
-
-          {/* LINKS — CLICKABLE */}
-          <div className="flex gap-6 mt-4 relative z-[999] pointer-events-auto">
-            <motion.a
-              href={project.git}
-              target="_blank"
-              whileHover={{ scale: 1.4, rotate: 360 }}
-              className="pointer-events-auto"
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", padding: "2rem 2.2rem", gap: 24 }}>
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 24 }}>
+          <span style={{ fontFamily: "monospace", fontSize: 11, color: t.textMuted, paddingTop: 4 }}>{String(index + 1).padStart(2, "0")}</span>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 7 }}>
+              <motion.span
+                style={{ display: "inline-block", width: 6, height: 6, borderRadius: 99, background: accent }}
+                animate={{ scale: hovered ? 1.6 : 1 }}
+              />
+              <span style={{ fontFamily: "monospace", fontSize: 10, letterSpacing: "0.24em", textTransform: "uppercase", color: t.textMuted }}>{project.tag}</span>
+              <span style={{ fontFamily: "monospace", fontSize: 10, color: t.textFaint }}>{project.year}</span>
+            </div>
+            <motion.h3
+              animate={{ x: hovered ? 6 : 0 }}
+              transition={{ duration: 0.3 }}
+              style={{ fontSize: "clamp(1.4rem,3vw,2.8rem)", fontWeight: 900, textTransform: "uppercase", letterSpacing: "-0.01em", color: t.text, margin: 0 }}
             >
-              <FaGithub className="text-xl" />
-            </motion.a>
-
-            <motion.a
-              href={project.live}
-              target="_blank"
-              whileHover={{ scale: 1.4, rotate: -360 }}
-              className="pointer-events-auto"
-            >
-              <FaExternalLinkAlt className="text-xl" />
-            </motion.a>
+              {project.title}
+            </motion.h3>
+            <p style={{ color: t.textMuted, fontSize: 13, marginTop: 8, maxWidth: 420, lineHeight: 1.65 }}>{project.desc}</p>
           </div>
+        </div>
+        <div style={{ display: "flex", gap: 12, flexShrink: 0 }}>
+          <motion.a
+            href={project.git} target="_blank"
+            style={{
+              border: `1px solid ${t.border}`, padding: "10px 20px", borderRadius: 99,
+              fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase",
+              color: t.textMuted, textDecoration: "none",
+            }}
+            whileHover={{ scale: 1.05, borderColor: t.borderHover, color: t.text }}
+            whileTap={{ scale: 0.96 }}
+          >
+            Code ↗
+          </motion.a>
+          <motion.a
+            href={project.live} target="_blank"
+            style={{
+              background: accent, color: isDark ? "#000" : "#fff",
+              padding: "10px 20px", borderRadius: 99,
+              fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase",
+              fontWeight: 700, textDecoration: "none",
+            }}
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.96 }}
+          >
+            Live ↗
+          </motion.a>
         </div>
       </div>
     </motion.div>
   );
 };
 
+/* ═══ ABOUT STRIP ═══ */
+const AboutStrip = ({ isDark, t }) => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const x = useTransform(scrollYProgress, [0, 1], ["-4%", "4%"]);
 
-/* ------------------ SKILL CARD ------------------ */
-const SkillCard = ({ skill, index }) => {
+  return (
+    <div
+      ref={ref}
+      style={{
+        padding: "6rem 0",
+        borderTop: `1px solid ${t.border}`,
+        borderBottom: `1px solid ${t.border}`,
+        background: t.stripBg,
+        overflow: "hidden",
+      }}
+    >
+      <div style={{ padding: "0 48px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3rem", alignItems: "center" }}>
+        <motion.div
+          initial={{ opacity: 0, x: -50 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <span style={{ fontFamily: "monospace", fontSize: 10, letterSpacing: "0.26em", textTransform: "uppercase", color: t.textMuted, display: "block", marginBottom: 16 }}>About</span>
+          <h2 style={{ fontSize: "clamp(1.8rem,4vw,3.5rem)", fontWeight: 900, textTransform: "uppercase", lineHeight: 1.1, marginBottom: 20, color: t.text }}>
+            I engineer<br /><span style={{ color: t.textFaint }}>not just code</span>
+          </h2>
+          <p style={{ color: t.textMuted, lineHeight: 1.78, fontSize: 13, maxWidth: 400 }}>
+            A full-stack developer who obsesses over the intersection of engineering and design. I build systems that feel alive — fast, intentional, and crafted with purpose. Currently open to internships and ambitious collaborations.
+          </p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, x: 50 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}
+        >
+          {[
+            { num: "2+", label: "Projects Shipped" },
+            { num: "14+", label: "Technologies" },
+            { num: "∞", label: "Curiosity" },
+            { num: "01", label: "Goal: Get Hired" },
+          ].map((stat, i) => (
+            <motion.div
+              key={i}
+              style={{ border: `1px solid ${t.border}`, borderRadius: 16, padding: "1.4rem", background: t.statBg }}
+              whileHover={{ borderColor: t.accent + "55", scale: 1.03 }}
+              transition={{ duration: 0.3 }}
+            >
+              <div style={{ fontSize: "2.4rem", fontWeight: 900, color: t.text, marginBottom: 5 }}>{stat.num}</div>
+              <div style={{ fontFamily: "monospace", fontSize: 10, letterSpacing: "0.2em", textTransform: "uppercase", color: t.textMuted }}>{stat.label}</div>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+
+      {/* Parallax text */}
+      <div style={{ marginTop: 60, overflow: "hidden" }}>
+        <motion.div style={{
+          x,
+          whiteSpace: "nowrap", fontSize: 110, fontWeight: 900,
+          color: t.bigText, lineHeight: 1, textTransform: "uppercase", userSelect: "none",
+        }}>
+          MERN · Next.js · Docker · Figma · REST · Socket.IO · AI ·&nbsp;
+        </motion.div>
+      </div>
+    </div>
+  );
+};
+
+/* ═══ SKILL PILL ═══ */
+const SkillPill = ({ skill, index, isDark, t }) => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
-  const [isHovered, setIsHovered] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const color = isDark ? (catColorsDark[skill.cat] || "#fff") : (catColorsLight[skill.cat] || "#0c2340");
 
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, scale: 0, rotate: -180 }}
-      animate={isInView ? { opacity: 1, scale: 1, rotate: 0 } : {}}
-      transition={{
-        delay: index * 0.08,
-        duration: 0.6,
-        ease: "easeOut",
+      initial={{ opacity: 0, scale: 0.82, y: 14 }}
+      animate={isInView ? { opacity: 1, scale: 1, y: 0 } : {}}
+      transition={{ delay: index * 0.035, duration: 0.45, ease: [0.34, 1.56, 0.64, 1] }}
+      onHoverStart={() => setHovered(true)}
+      onHoverEnd={() => setHovered(false)}
+      whileHover={{ y: -4 }}
+      style={{
+        border: `1px solid ${hovered ? color + "65" : t.border}`,
+        borderRadius: 99, padding: "10px 20px",
+        background: hovered ? color + "14" : t.pill,
+        cursor: "default",
+        transition: "border-color 0.2s, background 0.2s",
       }}
-      onHoverStart={() => setIsHovered(true)}
-      onHoverEnd={() => setIsHovered(false)}
-      whileHover={{
-        scale: 1.2,
-        // rotate: [0, 10, 10, -10, 10, 0],
-        backgroundColor: "rgba(255,255,255,0.2)",
-        y: -10,
-      }}
-      whileTap={{ scale: 0.9, rotate: 0 }}
-      className="
-        border border-white/10 rounded-xl
-        px-6 py-8 text-center
-        bg-white/5 cursor-pointer
-        transition-colors relative overflow-hidden
-      "
     >
-      {/* Animated corner accents */}
-      {[...Array(4)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute w-3 h-3 border-white/30"
-          style={{
-            [i < 2 ? 'top' : 'bottom']: 0,
-            [i % 2 === 0 ? 'left' : 'right']: 0,
-            borderTopWidth: i < 2 ? '2px' : 0,
-            borderBottomWidth: i >= 2 ? '2px' : 0,
-            borderLeftWidth: i % 2 === 0 ? '2px' : 0,
-            borderRightWidth: i % 2 === 1 ? '2px' : 0,
-          }}
-          animate={isHovered ? {
-            [i < 2 ? 'top' : 'bottom']: -8,
-            [i % 2 === 0 ? 'left' : 'right']: -8,
-            opacity: [0, 1, 0],
-          } : {}}
-          transition={{ duration: 0.5 }}
-        />
-      ))}
-      
-      {/* Wave effect */}
-      {/* <motion.div
-        className="absolute inset-0 bg-white/10"
-        initial={{ y: "100%" }}
-        animate={isHovered ? { 
-          y: "0%",
-          transition: { duration: 0.4 }
-        } : { 
-          y: "100%",
-          transition: { duration: 0.3 }
-        }}
-      /> */}
-      
-      {/* Rotating border */}
-      {/* {isHovered && (
-        <motion.div
-          className="absolute inset-0 border-2 border-white/30 rounded-xl"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-        />
-      )} */}
-      
-      {/* Particle burst on hover */}
-      {isHovered && [...Array(8)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute w-1 h-1 bg-white rounded-full"
-          style={{
-            left: "50%",
-            top: "50%",
-          }}
-          initial={{ scale: 0, x: 0, y: 0 }}
-          animate={{
-            scale: [0, 1, 0],
-            x: Math.cos(i * 45 * (Math.PI / 180)) * 50,
-            y: Math.sin(i * 45 * (Math.PI / 180)) * 50,
-            opacity: [0, 1, 0],
-          }}
-          transition={{
-            duration: 0.8,
-            repeat: Infinity,
-            delay: i * 0.1,
-          }}
-        />
-      ))}
-      
-      <motion.span
-        className="relative z-10 font-semibold text-lg"
-        animate={isInView ? {
-          opacity: [0.7, 1, 0.7],
-        } : {}}
-        transition={{
-          duration: 3,
-          repeat: Infinity,
-          delay: index * 0.2,
-        }}
-      >
-        {skill.split("").map((char, i) => (
-          <motion.span
-            key={i}
-            className="inline-block"
-            animate={isHovered ? {
-              y: [0, -10, 0],
-              transition: { 
-                duration: 0.5, 
-                delay: i * 0.05,
-                repeat: Infinity,
-              }
-            } : {}}
-          >
-            {char}
-          </motion.span>
-        ))}
-      </motion.span>
-      
-      {/* Glow effect */}
-      <motion.div
-        className="absolute inset-0 rounded-xl"
-        animate={isHovered ? {
-          boxShadow: [
-            "0 0 0px rgba(255,255,255,0)",
-            "0 0 30px rgba(255,255,255,0.3)",
-            "0 0 0px rgba(255,255,255,0)",
-          ],
-        } : {}}
-        transition={{ duration: 1, repeat: Infinity }}
-      />
+      <span style={{
+        fontFamily: "monospace", fontSize: 11,
+        letterSpacing: "0.2em", textTransform: "uppercase",
+        color: hovered ? color : t.textMuted,
+        transition: "color 0.2s",
+      }}>
+        {skill.name}
+      </span>
     </motion.div>
+  );
+};
+
+/* ═══ CONTACT ═══ */
+const ContactSection = ({ isDark, t }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-60px" });
+
+  return (
+    <div ref={ref} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3rem", alignItems: "flex-start" }}>
+      <motion.div
+        initial={{ opacity: 0, y: 56 }}
+        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <h2 style={{ fontSize: "clamp(2rem,6vw,5.5rem)", fontWeight: 900, textTransform: "uppercase", lineHeight: 1.0, color: t.text, margin: 0 }}>
+          Let's Build<br />
+          <span style={{ color: t.textFaint }}>Something</span><br />
+          Great.
+        </h2>
+        <p style={{ marginTop: 20, color: t.textMuted, fontSize: 13, lineHeight: 1.75, maxWidth: 340 }}>
+          Open to internships, freelance projects, and ambitious ideas that push boundaries.
+        </p>
+        <motion.a
+          href="mailto:lakshmi7708671565@gmail.com"
+          initial={{ opacity: 0, y: 14 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ delay: 0.3, duration: 0.7 }}
+          style={{
+            marginTop: 32, display: "inline-flex", alignItems: "center", gap: 10,
+            background: t.accent, color: t.accentText,
+            fontWeight: 800, fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase",
+            padding: "16px 32px", borderRadius: 99, textDecoration: "none",
+          }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.97 }}
+        >
+          Send a Mail ↗
+        </motion.a>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, x: 56 }}
+        animate={isInView ? { opacity: 1, x: 0 } : {}}
+        transition={{ delay: 0.2, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        style={{ marginTop: "3.5rem", display: "flex", flexDirection: "column", gap: 12 }}
+      >
+        {[
+          { label: "Email", value: "lakshmi7708671565@gmail.com", href: "mailto:lakshmi7708671565@gmail.com" },
+          { label: "GitHub", value: "github.com/Lakshmi-Shankar", href: "https://github.com/Lakshmi-Shankar" },
+          { label: "LinkedIn", value: "linkedin.com/in/lakshmi-shankar", href: "https://www.linkedin.com/in/lakshmi-shankar-013296361/" },
+        ].map((item, i) => (
+          <motion.a
+            key={i}
+            href={item.href}
+            target={item.href.startsWith("http") ? "_blank" : undefined}
+            initial={{ opacity: 0, y: 14 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ delay: 0.3 + i * 0.1, duration: 0.6 }}
+            style={{
+              display: "flex", alignItems: "center", justifyContent: "space-between",
+              border: `1px solid ${t.border}`, borderRadius: 16,
+              padding: "1.1rem 1.4rem", textDecoration: "none", background: t.cardBg,
+              transition: "border-color 0.2s",
+            }}
+            whileHover={{ x: 4, borderColor: t.borderHover }}
+          >
+            <div>
+              <div style={{ fontFamily: "monospace", fontSize: 10, letterSpacing: "0.24em", textTransform: "uppercase", color: t.textMuted, marginBottom: 5 }}>{item.label}</div>
+              <div style={{ fontSize: 13, color: t.textMuted }}>{item.value}</div>
+            </div>
+            <motion.span style={{ color: t.textMuted, fontSize: 18 }} whileHover={{ rotate: 45 }}>↗</motion.span>
+          </motion.a>
+        ))}
+      </motion.div>
+    </div>
   );
 };

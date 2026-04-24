@@ -7,16 +7,15 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="overflow-x-hidden">
+    <html lang="en">
       <body
-        className="
-          bg-black
-          text-white
-          overflow-x-hidden
-          antialiased
-          selection:bg-white/20
-          selection:text-white
-        "
+        style={{
+          margin: 0,
+          padding: 0,
+          overflowX: "hidden",
+          WebkitFontSmoothing: "antialiased",
+          MozOsxFontSmoothing: "grayscale",
+        }}
       >
         {children}
       </body>
